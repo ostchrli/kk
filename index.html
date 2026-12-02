@@ -254,6 +254,8 @@
   .hpill .title { font-size:3.75cqw !important; }
   .kpanel.politi .kname { font-size:4.9cqw !important; }
   .kpanel.politi .ksub { font-size:4.2cqw !important; }
+.kpanel,.ipanel{background:#ffffff !important}
+.kpanel.politi .kqrimg{mix-blend-mode:multiply}
 
 
   .tab { z-index:6; }
@@ -478,7 +480,7 @@ body.scanOn .hpill{ opacity:0; pointer-events:none; }
       </div>
       </div>
       <div id="grpSub" style="display:none"><label for="fSub">CPR NUMBER – LAST 4 DIGITS</label><div class="cprrow"><span class="cprpre" id="fPre">250286-</span><input type="text" id="fSub" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000"></div></div>
-      <div class="actions"><button type="button" class="btn sec" id="cancel">Cancel</button><button type="button" class="btn pri" id="save">Save</button></div>
+      <div class="actions"><button type="button" class="btn sec" id="lockEdit" style="margin-right:auto">Lås</button><button type="button" class="btn sec" id="cancel">Cancel</button><button type="button" class="btn pri" id="save">Save</button></div>
     </div>
   </div>
 </div>
@@ -572,7 +574,9 @@ body.scanOn .hpill{ opacity:0; pointer-events:none; }
   function cprPre(){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(st.birth||'');return m?m[3]+m[2]+m[1].slice(2):'000000';}
   function cprText(){return cprPre()+'-'+last4(st.sub);}
   var kmode=false;
+  var kkLocked=false;
   function open(){
+    if(kkLocked)return;
     kmode=$('kview').classList.contains('open');
     $('grpCard').style.display='';
     $('grpSub').style.display='';
@@ -584,6 +588,7 @@ body.scanOn .hpill{ opacity:0; pointer-events:none; }
     $('overlay').classList.add('open');
   }
   function close(){$('overlay').classList.remove('open');}
+  $('lockEdit').addEventListener('click',function(){kkLocked=true;close();});
   window.kkEdit=open;
   window.kkReset=function(){st=JSON.parse(JSON.stringify(def));try{localStorage.removeItem(KEY);}catch(e){}idbSet(st);pushCloud();render();};
   $('cancel').addEventListener('click',close);
@@ -1061,7 +1066,11 @@ body.scanOn .hpill{ opacity:0; pointer-events:none; }
     }else{de.removeAttribute('data-land');}
   }
   fit();
-  window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,60);fit();});
+  function fitN(){fit();[60,150,300,600,1000].forEach(function(t){setTimeout(fit,t);});}
+  window.addEventListener('resize',fit);window.addEventListener('orientationchange',fitN);
+  try{screen.orientation.addEventListener('change',fitN);}catch(e){}
+  try{window.matchMedia('(orientation:landscape)').addListener(fitN);}catch(e){}
+  window.addEventListener('pageshow',fitN);document.addEventListener('visibilitychange',fit);
 })();
 </script>
 <script>
@@ -1188,5 +1197,5 @@ body.scanOn .hpill{ opacity:0; pointer-events:none; }
 })();
 </script>
 <script>(function(){function go(){var w=document.querySelector('.wm');if(!w)return;var m=w.style.webkitMaskImage||w.style.maskImage;if(!m||m.indexOf(',url')>0&&m.split('url(').length>2)return;var t=m+','+m+','+m;w.style.webkitMaskImage=t;w.style.maskImage=t;}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
-</body>
+<script>(function(){var kv=document.getElementById("kview"),wl=null;function on(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null})}).catch(function(){})}catch(e){}}function off(){try{if(wl){wl.release();wl=null}}catch(e){}}function sync(){kv.classList.contains("open")&&!document.hidden?on():off()}new MutationObserver(sync).observe(kv,{attributes:true,attributeFilter:["class"]});document.addEventListener("visibilitychange",sync)})();</script></body>
 </html>
